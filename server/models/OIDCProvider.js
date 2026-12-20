@@ -98,6 +98,10 @@ module.exports = db.define("oidc_providers", {
             type: Sequelize.STRING,
             allowNull: true,
         },
+        adminGroup: {
+            type: Sequelize.STRING,
+            allowNull: true,
+        },
         groupMappings: {
             type: Sequelize.JSON,
             allowNull: true,

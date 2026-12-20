@@ -13,6 +13,7 @@ const {
     extractGroupClaim,
     mergeOIDCClaims,
     syncOrganizationMemberships,
+    syncAdminGroupMembership,
 } = require("../utils/oidcGroupSync");
 
 const stateStore = new Map();
@@ -57,6 +58,7 @@ module.exports.listProviders = async (includeSecret = false, forPublic = false) 
                 endSessionEndpoint: provider.endSessionEndpoint,
                 groupsAttribute: provider.groupsAttribute,
                 requiredGroup: provider.requiredGroup,
+                adminGroup: provider.adminGroup,
                 groupMappings: provider.groupMappings,
             }),
             enabled: Boolean((forPublic && provider.isInternal) ? (provider.enabled || ldapEnabled) : provider.enabled),
@@ -230,6 +232,7 @@ module.exports.handleOIDCCallback = async (query, userInfo) => {
 
         if (provider.groupsAttribute) {
             await syncOrganizationMemberships(account.id, groups, provider);
+            await syncAdminGroupMembership(account.id, groups, provider);
         }
 
         const oidcSessionContext = createOIDCSessionContext(provider.id, tokens.id_token);

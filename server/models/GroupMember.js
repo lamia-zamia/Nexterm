@@ -12,4 +12,9 @@ module.exports = db.define("group_members", {
         primaryKey: true,
         allowNull: false,
     },
+    managedByOidc: {
+        type: Sequelize.BOOLEAN,
+        allowNull: false,
+        defaultValue: false,
+    },
 }, { freezeTableName: true, createdAt: false, updatedAt: false });

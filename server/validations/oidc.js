@@ -21,6 +21,7 @@ module.exports.oidcProviderValidation = Joi.object({
     isInternal: Joi.boolean().default(false),
     groupsAttribute: Joi.string().allow('', null),
     requiredGroup: Joi.string().allow('', null),
+    adminGroup: Joi.string().max(200).allow('', null),
     groupMappings: Joi.array().items(groupMappingSchema).default([]),
 });
 
@@ -40,5 +41,6 @@ module.exports.oidcProviderUpdateValidation = Joi.object({
     allowRegistration: Joi.boolean(),
     groupsAttribute: Joi.string().allow('', null),
     requiredGroup: Joi.string().allow('', null),
+    adminGroup: Joi.string().max(200).allow('', null),
     groupMappings: Joi.array().items(groupMappingSchema),
 });

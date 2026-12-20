@@ -89,9 +89,54 @@ const syncOrganizationMemberships = async (accountId, groups, provider, dependen
     })));
 };
 
+const syncAdminGroupMembership = async (accountId, groups, provider, dependencies = {}) => {
+    if (!provider.adminGroup) return;
+
+    const groupModel = dependencies.groupModel || require("../models/PermissionGroup");
+    const groupMemberModel = dependencies.groupMemberModel || require("../models/GroupMember");
+    const permissionUtils = dependencies.permissionUtils || require("./permission");
+    const log = dependencies.logger || require("./logger");
+
+    const adminGroups = await groupModel.findAll({ where: { isAdmin: true }, order: [["sortOrder", "ASC"], ["id", "ASC"]] });
+    if (!adminGroups.length) {
+        log.warn("OIDC admin group is configured but no admin permission group exists", { providerId: provider.id });
+        return;
+    }
+
+    const adminGroupIds = adminGroups.map(group => group.id);
+    const memberships = await groupMemberModel.findAll({ where: { accountId } });
+    const adminMemberships = memberships.filter(membership => adminGroupIds.includes(membership.groupId));
+
+    if (groups.includes(provider.adminGroup)) {
+        if (adminMemberships.length) return;
+
+        await groupMemberModel.create({ groupId: adminGroups[0].id, accountId, managedByOidc: true });
+        log.system("Granted administrator access from OIDC group claim", { accountId, providerId: provider.id });
+        return;
+    }
+
+    const managed = adminMemberships.filter(membership => membership.managedByOidc);
+    if (!managed.length) return;
+
+    // Keep the admin if they were also made admin by hand, and never remove the last admin
+    const keepsManualAdmin = adminMemberships.some(membership => !membership.managedByOidc);
+    if (!keepsManualAdmin && await permissionUtils.countAdmins() <= 1) {
+        log.warn("Kept OIDC-managed administrator access because it belongs to the last administrator", { accountId });
+        return;
+    }
+
+    await Promise.all(managed.map(membership => groupMemberModel.destroy({
+        where: { groupId: membership.groupId, accountId, managedByOidc: true },
+    })));
+    log.system("Removed OIDC-managed administrator access no longer matched by group claims", {
+        accountId, providerId: provider.id,
+    });
+};
+
 module.exports = {
     extractGroupClaim,
     mergeOIDCClaims,
     resolveMappedRoles,
     syncOrganizationMemberships,
+    syncAdminGroupMembership,
 };

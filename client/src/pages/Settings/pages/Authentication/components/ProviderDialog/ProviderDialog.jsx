@@ -15,6 +15,7 @@ import {
     mdiLink,
     mdiLogoutVariant,
     mdiPlus,
+    mdiShieldAccountOutline,
     mdiShieldLockOutline,
     mdiTrashCanOutline,
 } from "@mdi/js";
@@ -47,6 +48,7 @@ export const ProviderDialog = ({ open, onClose, provider, onSave }) => {
 
     const [groupsAttribute, setGroupsAttribute] = useState("");
     const [requiredGroup, setRequiredGroup] = useState("");
+    const [adminGroup, setAdminGroup] = useState("");
     const [groupMappings, setGroupMappings] = useState([]);
     const [organizations, setOrganizations] = useState([]);
     const nextMappingKey = useRef(0);
@@ -73,6 +75,7 @@ export const ProviderDialog = ({ open, onClose, provider, onSave }) => {
             setLastNameAttr(provider.lastNameAttribute);
             setGroupsAttribute(provider.groupsAttribute || "");
             setRequiredGroup(provider.requiredGroup || "");
+            setAdminGroup(provider.adminGroup || "");
             setGroupMappings(Array.isArray(provider.groupMappings)
                 ? provider.groupMappings.map(mapping => ({ ...mapping, clientKey: nextMappingKey.current++ }))
                 : []);
@@ -90,6 +93,7 @@ export const ProviderDialog = ({ open, onClose, provider, onSave }) => {
             setLastNameAttr("family_name");
             setGroupsAttribute("");
             setRequiredGroup("");
+            setAdminGroup("");
             setGroupMappings([]);
         }
         setShowAdvanced(false);
@@ -122,6 +126,7 @@ export const ProviderDialog = ({ open, onClose, provider, onSave }) => {
                 usernameAttribute: usernameAttr, firstNameAttribute: firstNameAttr, lastNameAttribute: lastNameAttr,
                 groupsAttribute: groupsAttribute.trim() || null,
                 requiredGroup: requiredGroup.trim() || null,
+                adminGroup: adminGroup.trim() || null,
                 groupMappings: groupMappings
                     .filter((mapping) => mapping.value && mapping.organizationId)
                     .map((mapping) => ({
@@ -241,6 +246,14 @@ export const ProviderDialog = ({ open, onClose, provider, onSave }) => {
                                            placeholder={t('settings.authentication.providerDialog.groupSync.requiredGroupPlaceholder')}
                                            value={requiredGroup} setValue={setRequiredGroup} />
                                     <span className="field-hint">{t('settings.authentication.providerDialog.groupSync.requiredGroupHint')}</span>
+                                </div>
+
+                                <div className="form-group">
+                                    <label htmlFor="adminGroup">{t('settings.authentication.providerDialog.groupSync.adminGroup')}</label>
+                                    <Input type="text" id="adminGroup" icon={mdiShieldAccountOutline}
+                                           placeholder={t('settings.authentication.providerDialog.groupSync.adminGroupPlaceholder')}
+                                           value={adminGroup} setValue={setAdminGroup} />
+                                    <span className="field-hint">{t('settings.authentication.providerDialog.groupSync.adminGroupHint')}</span>
                                 </div>
 
                                 <div className="form-group">

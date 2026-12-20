@@ -102,11 +102,20 @@ restrict access to specific users.
 |----------------------|-----------------------------------------------------------------------------------------------------------|
 | Groups Claim          | The claim in the userinfo/ID token response that contains the user's groups, e.g. `groups`. Accepts a JSON array or a space/comma separated string. Leave empty to disable group sync. |
 | Required Group        | If set, only users whose groups claim contains this value are allowed to log in. Useful when your identity provider has many users who shouldn't have access to Nexterm. |
+| Administrator Group   | If set, users whose groups claim contains this value are added to the Nexterm administrator permission group on login, and removed again at a later login once the value is gone. Administrators added by hand are never removed. |
 | Organization Mappings | A list of `group value → organization (+ role)` mappings. On every login, Nexterm adds the user as a member (or owner) of every mapped organization whose group value is present in their claim, and removes them from any organization that was previously granted this way but is no longer matched. |
 
 Memberships created through group sync are tracked separately from manually invited members, so removing a group mapping — or a
 user losing a group in your IdP — never touches memberships that were added by hand. Organization owners added by manual
 invitation are never removed by sync.
+
+### Microsoft Entra ID Example
+
+1. In the app registration, create **App roles** such as `Nexterm.User` and `Nexterm.Admin`, then assign your AD/365 groups to them under **Enterprise applications → Users and groups**.
+2. Set **Groups Claim** to `roles`, **Required Group** to `Nexterm.User` and **Administrator Group** to `Nexterm.Admin`.
+3. Add organization mappings such as `Nexterm.Org.Ops → Ops`.
+
+App roles are recommended over the `groups` claim, which contains group object IDs and is replaced by an overage claim for users in more than 200 groups.
 
 ### Keycloak Example
 
